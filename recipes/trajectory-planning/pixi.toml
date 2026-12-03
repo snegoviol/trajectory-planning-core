@@ -1,0 +1,36 @@
+# ==================================================================================================
+# 
+# Copyright (c) 2026 Ilya Snegov
+# 
+# Dedicated to the public domain under the Creative Commons
+# CC0 1.0 Universal Public Domain Dedication (the "Dedication").
+# You may obtain a copy of the Dedication at
+# 
+# https://creativecommons.org/publicdomain/zero/1.0/legalcode.en
+# 
+# ==================================================================================================
+# recipes/trajectory-planning/pixi.toml
+# ==================================================================================================
+
+[package]
+name = "trajectory-planning"
+version = "0.1.0"
+
+[package.build]
+backend = { name = "pixi-build-python", version = "*", channels = [
+    "https://prefix.dev/pixi-build-backends",
+    "https://prefix.dev/conda-forge",
+] }
+
+[package.host-dependencies]
+python = ">=3.15.2,<3.16"
+cython = ">=3.3.1,<4"
+c-compiler = ">=2.0.0,<3"
+setuptools = ">=84.2.1,<85"
+numpy = ">=2.5.5,<3"
+
+[package.run-dependencies]
+python = ">=3.15.2,<3.16"
+numpy = ">=2.5.5,<3"
+
+# ==================================================================================================

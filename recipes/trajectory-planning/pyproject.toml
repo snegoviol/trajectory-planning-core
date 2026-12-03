@@ -1,0 +1,41 @@
+# ==================================================================================================
+# 
+# Copyright (c) 2026 Ilya Snegov
+# 
+# Dedicated to the public domain under the Creative Commons
+# CC0 1.0 Universal Public Domain Dedication (the "Dedication").
+# You may obtain a copy of the Dedication at
+# 
+# https://creativecommons.org/publicdomain/zero/1.0/legalcode.en
+# 
+# ==================================================================================================
+# recipes/trajectory-planning/pyproject.toml
+# ==================================================================================================
+
+[project]
+name = "trajectory-planning"
+version = "0.1.0"
+description = "An educational project demonstrating how to build a high-performance trajectory planning library with Python/Cython. While designed for learning, its architecture — DLS inverse kinematics, RNEA inverse dynamics, and iterative kinodynamic time-scaling — provides a solid foundation for real-world projects."
+
+license = "Apache-2.0"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/snegoviol/trajectory-planning-core"
+Documentation = "https://github.com/snegoviol/trajectory-planning-core#readme"
+Repository = "https://github.com/snegoviol/trajectory-planning-core/tree/main/recipes/trajectory-planning"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+motion_control = [
+    "py.typed",
+    "*.pyi",
+]
+
+# ==================================================================================================
