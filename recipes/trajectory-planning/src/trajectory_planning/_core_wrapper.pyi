@@ -26,13 +26,13 @@ def plan_trajectory(
     centers_of_mass: np.ndarray,
     inertia_tensors: np.ndarray,
     gravity: np.ndarray,
-    trajectory_duration: np.ndarray,
-    num_trajectory_steps: np.ndarray,
-    ik_max_iterations: np.ndarray,
-    ik_tolerance: np.ndarray,
-    ik_damping: np.ndarray,
-    max_scaling_iterations: np.ndarray,
-    scaling_safety_margin: np.ndarray,
+    trajectory_duration: float,
+    num_trajectory_steps: int,
+    ik_max_iterations: int,
+    ik_tolerance: float,
+    ik_damping: float,
+    max_scaling_iterations: int,
+    scaling_safety_margin: float,
 ) -> Trajectory:
     """
     Plan a dynamically feasible trajectory for a 6-DOF robotic limb.
