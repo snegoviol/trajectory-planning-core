@@ -51,18 +51,59 @@ for pyx_path in pyx_sources:
                 numpy.get_include()
             ],
             language="c",
+
+            # --------------------------------------------------------------------------------------
+            # Configuration 1: RELEASE BUILD (for production and benchmarking)
+            # --------------------------------------------------------------------------------------
             extra_compile_args = [
-                "-O3",
-                "-march=native",
-                "-DNDEBUG",
-                "-fopenmp",
-                "-pthread",
-                "-fvisibility=hidden",
+                "-O3",                      # Maximum optimization level
+                "-march=native",            # Use all CPU instructions available on the build machine
+                "-DNDEBUG",                 # Disable assert() calls in C code
+                "-fopenmp",                 # Enable OpenMP for parallel loops
+                "-pthread",                 # Enable POSIX threads support
+                "-fvisibility=hidden",      # Hide internal symbols from the shared library
             ],
             extra_link_args = [
-                "-fopenmp",
-                "-pthread",
+                "-fopenmp",                 # Link OpenMP runtime
+                "-pthread",                 # Link pthread library
             ],
+
+            # # --------------------------------------------------------------------------------------
+            # # Configuration 2: ASAN BUILD (for memory error detection)
+            # # --------------------------------------------------------------------------------------
+            # extra_compile_args = [
+            #     "-O0",                      # Disable optimizations to preserve accurate stack traces
+            #     "-g",                       # Include debug symbols
+            #     "-fsanitize=address",       # Enable AddressSanitizer (heap/stack overflow, use-after-free)
+            #     "-fno-omit-frame-pointer",  # Keep frame pointers for readable ASan reports
+            #     "-fopenmp",                 # Enable OpenMP for parallel loops
+            #     "-pthread",                 # Enable POSIX threads support
+            # ],
+            # extra_link_args = [
+            #     "-fsanitize=address",       # Link ASan runtime
+            #     "-g",                       # Include debug symbols in the binary
+            #     "-fopenmp",                 # Link OpenMP runtime
+            #     "-pthread",                 # Link pthread library
+            # ],
+
+            # # --------------------------------------------------------------------------------------
+            # # Configuration 3: TSAN BUILD (for data race detection)
+            # # --------------------------------------------------------------------------------------
+            # extra_compile_args = [
+            #     "-O0",                      # Disable optimizations to preserve accurate stack traces
+            #     "-g",                       # Include debug symbols
+            #     "-fsanitize=thread",        # Enable ThreadSanitizer (data races, deadlocks)
+            #     "-fno-omit-frame-pointer",  # Keep frame pointers for readable TSan reports
+            #     "-fopenmp",                 # Enable OpenMP for parallel loops
+            #     "-pthread",                 # Enable POSIX threads support
+            # ],
+            # extra_link_args = [
+            #     "-fsanitize=thread",        # Link TSan runtime
+            #     "-g",                       # Include debug symbols in the binary
+            #     "-fopenmp",                 # Link OpenMP runtime
+            #     "-pthread",                 # Link pthread library
+            # ],
+
         )
     )
 

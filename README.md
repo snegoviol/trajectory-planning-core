@@ -144,7 +144,8 @@ Once the environment is activated, you are ready to develop. You can:
 
 - Import and use the high-level `plan_trajectory` function in Python applications.
 - Modify the pipeline to your specific needs.
-- Execute performance benchmarks and run the test suite.
+- Run unit tests, fuzzing benchmarks, and sanitizer checks via `pixi run`.
+- Profile performance and iterate on optimizations.
 
 <!--    
     ================================================================================================

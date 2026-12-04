@@ -26,6 +26,21 @@ requires-pixi = ">=0.85.0"
 
 # ==================================================================================================
 
+[tasks]
+test-planning = "python tests/test_planning.py"
+test-performance = "python tests/test_fuzz_performance.py"
+test-asan = """
+export LD_PRELOAD=.pixi/envs/default/lib/gcc/x86_64-conda-linux-gnu/15.3.0/libasan.so &&
+export PYTHONMALLOC=malloc &&
+export ASAN_OPTIONS="halt_on_error=1:abort_on_error=1:detect_leaks=0" &&
+python tests/test_asan_fuzz.py
+"""
+test-tsan = """
+export LD_PRELOAD=.pixi/envs/default/lib/libtsan.so.2 &&
+export TSAN_OPTIONS="halt_on_error=1:exitcode=66:history_size=4:print_full_thread_history=1:report_thread_leaks=0" &&
+python tests/test_tsan_fuzz.py
+"""
+
 [dependencies]
 python = ">=3.15.2,<3.16"
 cython = ">=3.3.1,<4"
