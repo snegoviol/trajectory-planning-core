@@ -117,6 +117,23 @@ cdef int compute_kinodynamic_trajectory(
 
         # 2. Inverse dynamics: Compute required torques in parallel
         # Pointer arithmetic advances by 6 (num_joints) for each time node k
+
+        # NOTE: ThreadSanitizer may report false positive data races
+        # on OpenMP loop variables. This can happen because TSan may
+        # not correctly recognize OpenMP synchronization performed
+        # by libgomp.
+        #
+        # GCC Bugzilla #55561 documents this limitation:
+        # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=55561
+        #
+        # Google Sanitizers Wiki explains why synchronization in
+        # non-instrumented code can cause false positive reports:
+        # https://github.com/google/sanitizers/wiki/ThreadSanitizerCppManual
+        #
+        # Cython guarantees that `k` is private in this parallel loop.
+        #
+        # To check whether the warning is related to parallel execution:
+        #   OMP_NUM_THREADS=1 pixi run test-tsan
         for k in prange(num_nodes, schedule="static"):
             compute_inverse_dynamics(
                 out_positions + k * 6,
