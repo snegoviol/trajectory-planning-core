@@ -35,6 +35,8 @@ trajectory-planning-core/
 ├── recipes/trajectory-planning/    # Conda recipe for building and installing the project
 │                                   # as a dependency via `pixi build`.
 │
+├── tests/                          # Comprehensive test suite
+│
 ├── LICENSES/                       # Full texts of all licenses used in the project.
 │
 ├── LICENSE.txt                     # Licensing overview: which license applies 
