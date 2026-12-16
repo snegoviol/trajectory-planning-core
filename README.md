@@ -32,10 +32,14 @@ provides a solid foundation for real-world projects.*
 
 ```sh
 trajectory-planning-core/
+├── README.md                       # General project overview (you are here).
+│
 ├── recipes/trajectory-planning/    # Conda recipe for building and installing the project
 │                                   # as a dependency via `pixi build`.
 │
 ├── tests/                          # Comprehensive test suite
+│
+├── docs/                           # Comprehensive technical documentation.
 │
 ├── LICENSES/                       # Full texts of all licenses used in the project.
 │
