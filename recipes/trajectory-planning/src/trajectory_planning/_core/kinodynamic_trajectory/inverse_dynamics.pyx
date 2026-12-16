@@ -34,9 +34,9 @@ cdef inline void compute_forward_step(
     cdef double s_alpha = sin(alpha)
     
     # Rotation matrix R from frame i-1 to frame i
-    cdef double R00 = c_theta, R01 = -s_theta * c_alpha, R02 = s_theta * s_alpha
-    cdef double R10 = s_theta, R11 = c_theta * c_alpha,  R12 = -c_theta * s_alpha
-    cdef double R20 = 0.0,    R21 = s_alpha,             R22 = c_alpha
+    cdef double R00 = c_theta, R01 = s_theta, R02 = 0.0
+    cdef double R10 = -s_theta * c_alpha, R11 = c_theta * c_alpha, R12 = s_alpha
+    cdef double R20 = s_theta * s_alpha, R21 = -c_theta * s_alpha, R22 = c_alpha
     
     # Angular velocity: omega = R * omega_prev + [0, 0, q_dot]
     omega_out[0] = R00 * omega_prev[0] + R01 * omega_prev[1] + R02 * omega_prev[2]
@@ -117,9 +117,9 @@ cdef inline void compute_backward_step(
     cdef double s_alpha = sin(alpha)
     
     # Rotation matrix transpose R^T (from frame i to frame i-1)
-    cdef double RT00 = c_theta, RT01 = s_theta, RT02 = 0.0
-    cdef double RT10 = -s_theta * c_alpha, RT11 = c_theta * c_alpha, RT12 = s_alpha
-    cdef double RT20 = s_theta * s_alpha, RT21 = -c_theta * s_alpha, RT22 = c_alpha
+    cdef double RT00 = c_theta, RT01 = -s_theta * c_alpha, RT02 = s_theta * s_alpha
+    cdef double RT10 = s_theta, RT11 = c_theta * c_alpha, RT12 = -c_theta * s_alpha
+    cdef double RT20 = 0.0, RT21 = s_alpha, RT22 = c_alpha
     
     # Force: f = R^T * f_next + mass * v_dot_com
     f_out[0] = RT00 * f_next[0] + RT01 * f_next[1] + RT02 * f_next[2] + mass * v_dot_com[0]
