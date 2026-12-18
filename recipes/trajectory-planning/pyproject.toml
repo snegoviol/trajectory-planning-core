@@ -22,7 +22,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/snegoviol/trajectory-planning-core"
-Documentation = "https://github.com/snegoviol/trajectory-planning-core#readme"
+Documentation = "https://github.com/snegoviol/trajectory-planning-core/tree/main/docs"
 Repository = "https://github.com/snegoviol/trajectory-planning-core/tree/main/recipes/trajectory-planning"
 
 [build-system]
