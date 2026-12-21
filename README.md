@@ -63,8 +63,8 @@ trajectory-planning-core/
 
 | **Parameter**               | **Value**   |
 | :-------------------------- | :---------------- |
-| **Operating System**        | `GNU/Linux`-based |
-| **Package Management Tool** | `Pixi` with `pixi-build` feature enabled |
+| **Operating system**        | `GNU/Linux`-based |
+| **Package management tool** | `Pixi` with `pixi-build` feature enabled |
 
 > **Note on supported platforms:**  
 > The package contains C extensions (generated from Cython) that are compiled on your machine 
@@ -87,7 +87,7 @@ trajectory-planning-core/
 
 The following dependencies are automatically installed when installing the package. Manual installation is not required. However, the versions available in the project environment must satisfy the specified constraints.
 
-| **Dependency** | **Version Requirement** |
+| **Dependency** | **Version requirement** |
 | :------------- | :---------------------- |
 | **`CPython`**  | >= 3.15.2, < 3.16.0     |
 | **`NumPy`**    | >= 2.5.5, < 3.0         |
@@ -131,10 +131,10 @@ Once the package is installed, you can start using it in your project. Basic usa
 | **Parameter**               | **Value**      |
 | :-------------------------- | :------------- |
 | **CPU architecture**        | `x86_64`       |
-| **Operating System**        | `Ubuntu 26.04` |
+| **Operating system**        | `Ubuntu 26.04` |
 | **Kernel**                  | `Linux 7.0.0`  |
 | **C standard library**      | `Glibc 2.43`   |
-| **Package Management Tool** | `Pixi 0.87.0`  |
+| **Package management tool** | `Pixi 0.87.0`  |
 
 > **Note on the strictness of the prerequisites:**  
 > These are not strict requirements for running the code in general, but rather the requirements 
@@ -146,13 +146,13 @@ Once the package is installed, you can start using it in your project. Basic usa
 > - **CPU architecture:** this is a hardware requirement, so it can not be satisfied by downloading 
 > or installing anything. Just use a computer whose processor supports the `x86_64` 
 > (a.k.a. `amd64`) architecture.  
-> - **Operating System, Kernel, C standard library:** these are software requirements, so they 
+> - **Operating system, Kernel, C standard library:** these are software requirements, so they 
 > can be satisfied simply by installing [Ubuntu 26.04](https://releases.ubuntu.com/resolute/), which  
 > ships `Glibc 2.43` and `Linux`. The kernel version on your machine may differ, since it changes  
 > with system updates. This is generally not a concern: `Linux` strives to keep its system call 
 > interface backward compatible, and this package and its dependencies are user-space code that 
 > talks to the kernel through `Glibc`.
-> - **Package Management Tool:** this is a software requirement, so it can be satisfied simply by  
+> - **Package management tool:** this is a software requirement, so it can be satisfied simply by  
 > installing [Pixi](https://pixi.prefix.dev/latest/installation/). The default installer fetches the  
 > latest release. To get the exact version from the table, either pass it to the installer:
 >
