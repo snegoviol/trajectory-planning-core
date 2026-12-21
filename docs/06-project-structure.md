@@ -107,6 +107,13 @@ src/trajectory_planning/
 │                       # calls IK and kinodynamics in nogil,
 │                       # assembles final Trajectory object
 │
+├── _core_wrapper.pyi   # Type stubs with signatures and docstrings for the
+│                       # compiled `_core_wrapper` module, so that IDEs and type
+│                       # checkers can show hints and autocompletion.
+│
+├── py.typed            # Marker file (PEP 561) telling type checkers
+│                       # that the package ships type information.
+│
 ├── types/              # Subpackage with types and validators
 │   │
 │   ├── __init__.py                 # [Python]
