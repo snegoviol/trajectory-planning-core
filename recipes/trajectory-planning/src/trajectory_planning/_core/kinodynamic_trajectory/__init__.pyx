@@ -13,7 +13,7 @@
 # ==================================================================================================
 
 from cython.parallel cimport prange
-from libc.math cimport sqrt
+from libc.math cimport sqrt, fabs, fmax
 from .trajectory_interpolation cimport interpolate_trajectory
 from .inverse_dynamics cimport compute_inverse_dynamics
 from .trajectory_feasibility cimport compute_trajectory_feasibility
@@ -43,47 +43,49 @@ cdef int compute_kinodynamic_trajectory(
     """
     Iteratively scale trajectory duration to satisfy kinodynamic constraints.
 
-    This function performs kinodynamic trajectory scaling. It interpolates a 
-    geometric path, computes inverse dynamics, and checks for constraint violations.
-    If violations are detected, the trajectory duration is scaled by 
-    T_new = T_old * sqrt(v_max) * safety_margin, where v_max is the maximum 
-    constraint violation ratio.
+    The duration is first raised to the exact lower bound imposed by the velocity
+    and acceleration limits, using the closed-form peaks of the quintic
+    polynomial: `15 / 8` for the first derivative and `10 / sqrt(3)` for the
+    second one. Then the path is interpolated, inverse dynamics is evaluated at
+    every node and, while any limit is violated, the duration is rescaled as
+    `T_new = T_old * sqrt(violation) * safety_margin`, where `violation` is the
+    maximum ratio of a value to its limit.
 
     Parameters
     ----------
-    initial_joint_positions : pointer to array of shape (6,)
+    initial_joint_positions : pointer to array of shape `(6,)`
         Initial joint configuration.
-    target_joint_positions : pointer to array of shape (6,)
+    target_joint_positions : pointer to array of shape `(6,)`
         Target joint configuration.
-    constraints : pointer to array of shape (6, 8)
+    constraints : pointer to array of shape `(6, 8)`
         Physical limits for all joints, stored in flat row-major order.
-    dh_parameters : pointer to array of shape (6, 3)
+    dh_parameters : pointer to array of shape `(6, 3)`
         Denavit-Hartenberg parameters, stored in flat row-major order.
-    masses : pointer to array of shape (6,)
+    masses : pointer to array of shape `(6,)`
         Link masses.
-    centers_of_mass : pointer to array of shape (6, 3)
+    centers_of_mass : pointer to array of shape `(6, 3)`
         Link centers of mass, stored in flat row-major order.
-    inertia_tensors : pointer to array of shape (6, 3, 3)
+    inertia_tensors : pointer to array of shape `(6, 3, 3)`
         Link inertia tensors, stored in flat row-major order.
-    gravity : pointer to array of shape (3,)
+    gravity : pointer to array of shape `(3,)`
         Gravity vector.
     num_steps : Py_ssize_t
         Number of discrete time steps in the trajectory.
     initial_duration : double
-        Initial guess for the total trajectory duration in seconds.
+        Lower bound of the total trajectory duration in seconds.
     max_iterations : Py_ssize_t
         Maximum number of scaling iterations allowed.
     safety_margin : double
         Multiplicative safety factor applied to the scaled duration.
-    out_time_grid : pointer to array of shape (num_steps + 1,)
+    out_time_grid : pointer to array of shape `(num_steps + 1,)`
         Pre-allocated output array for the time grid.
-    out_positions : pointer to array of shape (num_steps + 1, 6)
+    out_positions : pointer to array of shape `(num_steps + 1, 6)`
         Pre-allocated output array, stored in flat row-major order.
-    out_velocities : pointer to array of shape (num_steps + 1, 6)
+    out_velocities : pointer to array of shape `(num_steps + 1, 6)`
         Pre-allocated output array, stored in flat row-major order.
-    out_accelerations : pointer to array of shape (num_steps + 1, 6)
+    out_accelerations : pointer to array of shape `(num_steps + 1, 6)`
         Pre-allocated output array, stored in flat row-major order.
-    out_torques : pointer to array of shape (num_steps + 1, 6)
+    out_torques : pointer to array of shape `(num_steps + 1, 6)`
         Pre-allocated output array, stored in flat row-major order.
     out_final_duration : pointer to double
         Pointer to store the final computed trajectory duration.
@@ -91,16 +93,43 @@ cdef int compute_kinodynamic_trajectory(
     Returns
     -------
     int
-        Status code. Returns 0 if constraints are satisfied within 
-        max_iterations, or 1 if the trajectory remains infeasible 
-        after all iterations.
+        Status code:
+
+        - `0` : all constraints are satisfied.
+        - `1` : not satisfied within `max_iterations`.
+        - `2` : infeasible along this path at any duration, because a static
+          endpoint torque exceeds its limit or motion is required in a direction
+          with a zero velocity or acceleration limit.
+
+    Notes
+    -----
+    Torques are checked at the time nodes only. Output arrays are fully
+    meaningful only if the status is `0`.
     """
     cdef double current_duration = initial_duration
     cdef double max_violation = 0.0
     cdef Py_ssize_t attempt
     cdef Py_ssize_t num_nodes = num_steps + 1
     cdef Py_ssize_t k
-    cdef double dt
+    cdef double dt, delta, vel_limit, acc_limit, limit, tau
+    cdef Py_ssize_t j, side
+
+    # Velocity and acceleration peaks of the quintic are known in closed form:
+    # max|s'| = 15/8, max|s''| = 10/sqrt(3). This gives the exact minimal duration.
+    for j in range(6):
+        delta = target_joint_positions[j] - initial_joint_positions[j]
+        if delta == 0.0:
+            continue
+        vel_limit = constraints[j*8+3] if delta > 0.0 else -constraints[j*8+2]
+        # acceleration changes sign during the motion, so both bounds apply
+        acc_limit = constraints[j*8+5]
+        if -constraints[j*8+4] < acc_limit:
+            acc_limit = -constraints[j*8+4]
+        if vel_limit <= 0.0 or acc_limit <= 0.0:
+            out_final_duration[0] = current_duration
+            return 2
+        current_duration = fmax(current_duration, 1.875 * fabs(delta) / vel_limit)
+        current_duration = fmax(current_duration, sqrt(5.773502691896258 * fabs(delta) / acc_limit))
 
     for attempt in range(max_iterations):
         # 1. Kinematic interpolation: Generate smooth joint profiles
@@ -157,6 +186,15 @@ cdef int compute_kinodynamic_trajectory(
             constraints
         )
 
+        # Endpoint torques are purely gravitational and do not depend on duration
+        for side in range(2):
+            for j in range(6):
+                tau = out_torques[side * num_steps * 6 + j]
+                limit = constraints[j*8+7] if tau >= 0.0 else -constraints[j*8+6]
+                if fabs(tau) > limit + 1e-9:
+                    out_final_duration[0] = current_duration
+                    return 2
+
         # 4. Convergence check
         if max_violation <= 1.0:
             out_final_duration[0] = current_duration
@@ -170,6 +208,7 @@ cdef int compute_kinodynamic_trajectory(
 
         # 5. Time scaling: Increase duration to reduce accelerations/torques
         # T_new = T_old * sqrt(violation) * safety_margin
+        # (only torques can still be violated here)
         current_duration = current_duration * sqrt(max_violation) * safety_margin
 
     # Failed to converge within max_iterations

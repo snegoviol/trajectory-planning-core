@@ -143,8 +143,8 @@ def validate_se3(value: np.ndarray) -> None:
     ValueError
         If the matrix does not satisfy SE(3) properties:
         - Last row is not [0, 0, 0, 1].
-        - Rotation matrix R is not orthogonal (R @ R^T = I).
-        - Determinant of R is not 1 (det(R) = 1).
+        - Rotation matrix R is not orthogonal (`R @ R^T = I`).
+        - Determinant of R is not 1 (`det(R) = 1`).
     """
     last_row = value[3, :]
 
@@ -189,7 +189,7 @@ def validate_constraints(value: np.ndarray) -> None:
         If constraints violate physical requirements:
         - Minimum bound is not strictly less than maximum bound for position,
           velocity, acceleration, or torque.
-        - Velocity or acceleration bounds do not include 0.0.
+        - Velocity, acceleration or torque bounds do not include `0.0`.
     """
     for i in range(6):
         c = value[i]
@@ -227,6 +227,12 @@ def validate_constraints(value: np.ndarray) -> None:
             raise ValueError(
                 f"Expected constraints[{i}] velocity bounds to include 0.0, "
                 f"got [{vel_min}, {vel_max}]."
+            )
+
+        if not (tau_min <= 0.0 <= tau_max):
+            raise ValueError(
+                f"Expected constraints[{i}] torque bounds to include 0.0, "
+                f"got [{tau_min}, {tau_max}]."
             )
 
         if not (acc_min <= 0.0 <= acc_max):
@@ -272,10 +278,10 @@ def validate_inertia_tensors(value: np.ndarray) -> None:
     ------
     ValueError
         If tensors violate physical requirements:
-        - Tensor is not symmetric (I = I^T).
-        - Tensor is not positive-definite (eigenvalues <= 0).
+        - Tensor is not symmetric (`I = I^T`).
+        - Tensor is not positive-definite (eigenvalues `<= 0`).
         - Eigenvalues l1, l2, l3 (sorted) do not satisfy the triangle 
-          inequality (l1 + l2 >= l3).
+          inequality (`l1 + l2 >= l3`).
     """
     for i in range(6):
         I = value[i]
@@ -337,30 +343,6 @@ def validate_time_grid(value: np.ndarray) -> None:
 
 # ==================================================================================================
 
-def validate_positive_float(value: float, name: str) -> None:
-    """
-    Validate a strictly positive finite floating-point number.
-
-    Parameters
-    ----------
-    value : float
-        Number to validate.
-
-    name : str
-        Name of the parameter, used in error messages.
-
-    Raises
-    ------
-    ValueError
-        If `value` is not finite or is not strictly positive.
-    """
-    if not np.isfinite(value) or value <= 0.0:
-        raise ValueError(
-            f"Expected {name} to be finite and strictly positive, got {value}."
-        )
-
-# ==================================================================================================
-
 def validate_positive(value: float | int) -> None:
     """
     Validate that a numeric value is strictly positive.
@@ -378,6 +360,27 @@ def validate_positive(value: float | int) -> None:
     if value <= 0:
         raise ValueError(
             f"Expected a strictly positive value, got {value}."
+        )
+
+# ==================================================================================================
+
+def validate_at_least_one(value: float | int) -> None:
+    """
+    Validate that a numeric value is not less than `1.0`.
+
+    Parameters
+    ----------
+    value : float | int
+        Number to validate.
+
+    Raises
+    ------
+    ValueError
+        If `value` is less than `1.0`.
+    """
+    if value < 1.0:
+        raise ValueError(
+            f"Expected a value >= 1.0, got {value}."
         )
 
 # ==================================================================================================

@@ -14,7 +14,7 @@
 
 [project]
 name = "trajectory-planning"
-version = "0.1.0"
+version = "0.2.0"
 description = "An educational project demonstrating how to build a high-performance trajectory planning library with Python/Cython. While designed for learning, its architecture — DLS inverse kinematics, RNEA inverse dynamics, and iterative kinodynamic time-scaling — provides a solid foundation for real-world projects."
 
 license = "Apache-2.0"

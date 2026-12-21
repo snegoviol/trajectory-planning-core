@@ -9,7 +9,7 @@
 # http://www.apache.org/licenses/LICENSE-2.0
 #
 # ==================================================================================================
-# recipes/trajectory-planning/src/trajectory_planning/types/dataclasses.py
+# recipes/trajectory-planning/src/trajectory_planning/types/__init__.py
 # ==================================================================================================
 
 from dataclasses import dataclass
@@ -25,13 +25,14 @@ from .utils import (
     validate_inertia_tensors,
     validate_time_grid,
     validate_positive,
+    validate_at_least_one
 )
 
 # ==================================================================================================
 
 @dataclass
 class TrajectoryPlanningInput:
-    r"""
+    """
     Input data required for trajectory planning.
 
     The container contains the initial robot state, target end-effector
@@ -42,6 +43,7 @@ class TrajectoryPlanningInput:
     -------------------
     initial_joint_positions : np.ndarray
         Initial joint positions of the robot, with shape `(6,)`.
+        Validated to lie within the position limits.
         Validated to ensure `float64` dtype, contiguity, and finite values.
     target_pose : np.ndarray
         Target end-effector pose represented by an SE(3) homogeneous
@@ -56,7 +58,7 @@ class TrajectoryPlanningInput:
         Each row corresponds to one joint. Columns contain limits in the
         specified order: position min/max, velocity min/max, acceleration
         min/max, torque min/max. Validated to ensure `min < max`
-        and that velocity/acceleration bounds include `0.0`.
+        and that velocity, acceleration and torque bounds include `0.0`.
     masses : np.ndarray
         Masses of the robot links, with shape `(6,)`.
         Validated to ensure all masses are strictly positive.
@@ -74,7 +76,7 @@ class TrajectoryPlanningInput:
         Gravity acceleration vector, with shape `(3,)`.
         Validated to ensure `float64` dtype, contiguity, and finite values.
     trajectory_duration : float
-        Total duration of the planned trajectory, in seconds.
+        Lower bound of the trajectory duration, in seconds.
         Validated to be strictly positive.
     num_trajectory_steps : int
         Number of discrete trajectory intervals.
@@ -94,7 +96,7 @@ class TrajectoryPlanningInput:
         procedure. Validated to be `>= 1`.
     scaling_safety_margin : float
         Safety margin applied during trajectory time scaling.
-        Validated to be strictly positive.
+        Validated to be `>= 1.0`.
     """
 
     initial_joint_positions: np.ndarray
@@ -123,6 +125,13 @@ class TrajectoryPlanningInput:
     def __post_init__(self) -> None:
         """
         Validate configuration data after initialization.
+
+        Raises
+        ------
+        TypeError
+            If an argument has a wrong type or an array has a wrong dtype.
+        ValueError
+            If an argument violates a shape, numerical or physical requirement.
         """
 
         # Validate array types and properties.
@@ -176,6 +185,11 @@ class TrajectoryPlanningInput:
         # Validate joint constraints.
         validate_constraints(self.constraints)
 
+        # The start configuration must respect the position limits.
+        q = self.initial_joint_positions
+        if np.any(q < self.constraints[:, 0]) or np.any(q > self.constraints[:, 1]):
+            raise ValueError("Expected initial_joint_positions to be within position limits.")
+
         # Validate link masses.
         validate_masses(self.masses)
 
@@ -226,13 +240,13 @@ class TrajectoryPlanningInput:
         validate_positive(self.max_scaling_iterations)
 
         validate_finite(self.scaling_safety_margin)
-        validate_positive(self.scaling_safety_margin)
+        validate_at_least_one(self.scaling_safety_margin)
 
 # ==================================================================================================
 
 @dataclass
 class Trajectory:
-    r"""
+    """
     Representation of a robot trajectory over a discrete time grid.
 
     Instance Attributes
@@ -266,6 +280,13 @@ class Trajectory:
     def __post_init__(self) -> None:
         """
         Validate trajectory data after initialization.
+
+        Raises
+        ------
+        TypeError
+            If a field is not a numpy array of dtype `float64`.
+        ValueError
+            If shapes, finiteness or the time grid are invalid.
         """
 
         arrays = {

@@ -31,10 +31,10 @@ cdef void compute_jacobian(
 
     Parameters
     ----------
-    dh_workspace : pointer to array of shape (36,)
+    dh_workspace : pointer to array of shape `(36,)`
         Precomputed DH parameters from precompute_dh_workspace.
         Contains [sin(theta), cos(theta), a, d, sin(alpha), cos(alpha)] for each joint.
-    jacobian : pointer to array of shape (36,)
+    jacobian : pointer to array of shape `(36,)`
         Pre-allocated output array for the 6x6 Jacobian matrix 
         stored in row-major order.
     """

@@ -25,10 +25,10 @@ cdef void compute_forward_kinematics(
 
     Parameters
     ----------
-    dh_workspace : pointer to array of shape (36,)
+    dh_workspace : pointer to array of shape `(36,)`
         Pre-allocated array containing precomputed values 
         [sin(theta), cos(theta), a, d, sin(alpha), cos(alpha)] for each joint.
-    current_pose_flat : pointer to array of shape (16,)
+    current_pose_flat : pointer to array of shape `(16,)`
         Pre-allocated output array to store the resulting 
         4x4 homogeneous transformation matrix in row-major order.
     """

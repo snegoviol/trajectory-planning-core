@@ -12,6 +12,8 @@
 # recipes/trajectory-planning/src/trajectory_planning/_core/inverse_kinematics/__init__.pyx
 # ==================================================================================================
 
+cdef double TWO_PI = 6.283185307179586
+
 from .forward_kinematics cimport compute_forward_kinematics
 from .jacobian cimport compute_jacobian
 from .damped_least_squares cimport compute_damped_least_squares
@@ -40,7 +42,11 @@ cdef int compute_inverse_kinematics(
     delta_q = J^T (J J^T + lambda^2 I)^{-1} e
     
     where J is the geometric Jacobian, lambda is the damping factor, and 
-    e is the 6D pose error computed via the SE(3) logarithmic map.
+    e is the 6D pose error: the position difference and the SO(3)
+    logarithm of the relative rotation.
+
+    A joint angle that leaves its limits is shifted by `2 pi` if the shifted
+    value is admissible, and is clamped otherwise.
 
     Parameters
     ----------
@@ -56,7 +62,8 @@ cdef int compute_inverse_kinematics(
         Joint physical limits of shape `(6, 8)` used to clamp the solution 
         within valid position bounds, stored in flat order.
     tolerance : double
-        Convergence threshold for the squared pose error norm.
+        Convergence threshold for the Euclidean norm of the pose error, which
+        mixes position and orientation units.
     damping : double
         Damping factor (lambda) for the least-squares solver. Larger values 
         improve stability near singularities at the cost of convergence speed.
@@ -89,7 +96,7 @@ cdef int compute_inverse_kinematics(
     for i in range(6):
         joint_positions[i] = initial_joint_positions[i]
     
-    for iteration in range(max_iterations):
+    for iteration in range(max_iterations + 1):
         # 1. Precompute DH transformation parameters (sin/cos of joint angles)
         precompute_dh_workspace(joint_positions, dh_parameters, dh_workspace)
         
@@ -108,6 +115,9 @@ cdef int compute_inverse_kinematics(
             status = 0
             break
         
+        if iteration == max_iterations:
+            break   # the last update has been checked
+
         # 5. Compute geometric Jacobian
         compute_jacobian(dh_workspace, jacobian_flat)
         
@@ -120,6 +130,14 @@ cdef int compute_inverse_kinematics(
             
             # Clamp to position bounds (flat indexing for 6x8 constraints array)
             # Index 0 is pos_min, Index 1 is pos_max
+            # an equivalent angle inside the limits is better than clamping
+            if (joint_positions[i] > constraints[i * 8 + 1]
+                    and joint_positions[i] - TWO_PI >= constraints[i * 8 + 0]):
+                joint_positions[i] -= TWO_PI
+            elif (joint_positions[i] < constraints[i * 8 + 0]
+                    and joint_positions[i] + TWO_PI <= constraints[i * 8 + 1]):
+                joint_positions[i] += TWO_PI
+
             if joint_positions[i] < constraints[i * 8 + 0]:
                 joint_positions[i] = constraints[i * 8 + 0]
             elif joint_positions[i] > constraints[i * 8 + 1]:

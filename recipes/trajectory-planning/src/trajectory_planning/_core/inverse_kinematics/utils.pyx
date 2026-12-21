@@ -12,7 +12,7 @@
 # recipes/trajectory-planning/src/trajectory_planning/_core/inverse_kinematics/utils.pyx
 # ==================================================================================================
 
-from libc.math cimport sin, cos, acos
+from libc.math cimport sin, cos, atan2, sqrt
 
 # ==================================================================================================
 
@@ -31,12 +31,12 @@ cdef inline void precompute_dh_workspace(
 
     Parameters
     ----------
-    joint_positions : pointer to array of shape (6,)
+    joint_positions : pointer to array of shape `(6,)`
         Current joint angles.
-    dh_parameters : pointer to array of shape (6, 3)
+    dh_parameters : pointer to array of shape `(6, 3)`
         Constant DH geometric parameters formatted as [a_i, d_i, alpha_i]. 
         Accessed as a flat array using index i * 3 + j.
-    dh_workspace : pointer to array of shape (36,)
+    dh_workspace : pointer to array of shape `(36,)`
         Pre-allocated output array. For each joint i, stores 
         [sin(theta), cos(theta), a_i, d_i, sin(alpha), cos(alpha)] 
         at indices 6*i to 6*i+5.
@@ -66,12 +66,12 @@ cdef inline void unpack_pose(
     double[3][3] R,
     double[3] p,
 ) noexcept nogil:
-    r"""
+    """
     Unpack a flat 16-element SE(3) matrix into a 3x3 rotation matrix and 3x1 position vector.
     
     Parameters
     ----------
-    pose_flat : pointer to array of shape (16,)
+    pose_flat : pointer to array of shape `(16,)`
         Row-major 4x4 homogeneous transformation matrix.
     R : 3x3 array
         Output rotation matrix.
@@ -91,7 +91,7 @@ cdef inline void compute_relative_rotation(
     const double[3][3] R_curr,
     double[3][3] R_err,
 ) noexcept nogil:
-    r"""
+    """
     Compute the relative rotation matrix in the base frame: R_err = R_tar * R_curr^T.
     
     Parameters
@@ -117,43 +117,49 @@ cdef inline void rotation_matrix_to_axis_angle(
     const double[3][3] R_err,
     double* axis_angle_out,
 ) noexcept nogil:
-    r"""
-    Compute the axis-angle representation (logarithmic map of SO(3)) from a rotation matrix.
-    
+    """
+    Compute the rotation vector of a rotation matrix (logarithmic map of SO(3)).
+
     Parameters
     ----------
-    R_err : 3x3 array
+    R_err : double[3][3]
         Relative rotation matrix.
-    axis_angle_out : pointer to array of shape (3,)
-        Output orientation error vector (in radians).
+    axis_angle_out : double*
+        Output of shape `(3,)`: unit axis multiplied by the angle in radians.
+
+    Notes
+    -----
+    Near the angle `pi` the skew-symmetric part of `R_err` vanishes, so the axis
+    is taken from the symmetric part instead.
     """
-    cdef double trace = R_err[0][0] + R_err[1][1] + R_err[2][2]
-    cdef double theta, sin_theta, scale
-    
-    # Clamp trace to [-1, 3] to avoid NaN from acos due to floating point errors
-    if trace > 3.0:
-        trace = 3.0
-    elif trace < -1.0:
-        trace = -1.0
-        
-    theta = acos((trace - 1.0) / 2.0)
-    
-    if theta < 1e-6:
-        # Small angle approximation: log(R) ~ 0.5 * [R_32-R_23, R_13-R_31, R_21-R_12]
-        axis_angle_out[0] = 0.5 * (R_err[2][1] - R_err[1][2])
-        axis_angle_out[1] = 0.5 * (R_err[0][2] - R_err[2][0])
-        axis_angle_out[2] = 0.5 * (R_err[1][0] - R_err[0][1])
-    else:
-        sin_theta = sin(theta)
-        # Handle the case where theta is close to pi (though rare in converging IK)
-        if sin_theta < 1e-6:
-            scale = 0.5
-        else:
-            scale = theta / (2.0 * sin_theta)
-            
-        axis_angle_out[0] = scale * (R_err[2][1] - R_err[1][2])
-        axis_angle_out[1] = scale * (R_err[0][2] - R_err[2][0])
-        axis_angle_out[2] = scale * (R_err[1][0] - R_err[0][1])
+    cdef double vx = R_err[2][1] - R_err[1][2]
+    cdef double vy = R_err[0][2] - R_err[2][0]
+    cdef double vz = R_err[1][0] - R_err[0][1]
+    cdef double sin_t = 0.5 * sqrt(vx*vx + vy*vy + vz*vz)
+    cdef double cos_t = 0.5 * (R_err[0][0] + R_err[1][1] + R_err[2][2] - 1.0)
+    cdef double theta = atan2(sin_t, cos_t)
+    cdef double scale
+    cdef double[3] n
+    cdef int i, k = 0
+
+    if cos_t > -0.99:
+        scale = 0.5 if sin_t < 1e-9 else theta / (2.0 * sin_t)
+        axis_angle_out[0] = scale * vx
+        axis_angle_out[1] = scale * vy
+        axis_angle_out[2] = scale * vz
+        return
+
+    # theta near pi: take the axis from the symmetric part of R
+    for i in range(1, 3):
+        if R_err[i][i] > R_err[k][k]:
+            k = i
+    for i in range(3):
+        n[i] = 0.5 * (R_err[i][k] + R_err[k][i]) - (cos_t if i == k else 0.0)
+    scale = theta / sqrt(n[0]*n[0] + n[1]*n[1] + n[2]*n[2])
+    if vx*n[0] + vy*n[1] + vz*n[2] < 0.0:
+        scale = -scale
+    for i in range(3):
+        axis_angle_out[i] = scale * n[i]
 
 # ==================================================================================================
 
@@ -170,11 +176,11 @@ cdef inline void compute_se3_error(
 
     Parameters
     ----------
-    current_pose_flat : pointer to array of shape (16,)
+    current_pose_flat : pointer to array of shape `(16,)`
         Current end-effector pose as a flat array of 16 elements (row-major 4x4).
-    target_pose : pointer to array of shape (16,)
+    target_pose : pointer to array of shape `(16,)`
         Target end-effector pose as a flat array of 16 elements (row-major 4x4).
-    pose_error : pointer to array of shape (6,)
+    pose_error : pointer to array of shape `(6,)`
         Pre-allocated output array for the 6D error vector [e_position, e_orientation].
     """
     cdef double[3][3] R_curr, R_tar, R_err

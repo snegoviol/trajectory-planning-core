@@ -22,7 +22,7 @@ cdef void interpolate_trajectory(
     double* trajectory_velocities,
     double* trajectory_accelerations,
 ) noexcept nogil:
-    r"""
+    """
     Interpolate a smooth trajectory between initial and target joint positions.
 
     Uses a quintic polynomial interpolation to guarantee continuity in position,
@@ -31,21 +31,21 @@ cdef void interpolate_trajectory(
 
     Parameters
     ----------
-    initial_joint_positions : pointer to array of shape (6,)
+    initial_joint_positions : pointer to array of shape `(6,)`
         Initial joint configuration.
-    target_joint_positions : pointer to array of shape (6,)
+    target_joint_positions : pointer to array of shape `(6,)`
         Target joint configuration.
-    constraints : pointer to array of shape (6, 8)
+    constraints : pointer to array of shape `(6, 8)`
         Physical limits (reserved for future constraint-aware scaling).
     trajectory_duration : double
         Total duration of the trajectory in seconds. Must be strictly positive.
     num_trajectory_steps : Py_ssize_t
         Number of discrete time steps in the trajectory.
-    trajectory_positions : pointer to array of shape (num_trajectory_steps + 1, 6)
+    trajectory_positions : pointer to array of shape `(num_trajectory_steps + 1, 6)`
         Pre-allocated output array, stored in flat row-major order.
-    trajectory_velocities : pointer to array of shape (num_trajectory_steps + 1, 6)
+    trajectory_velocities : pointer to array of shape `(num_trajectory_steps + 1, 6)`
         Pre-allocated output array, stored in flat row-major order.
-    trajectory_accelerations : pointer to array of shape (num_trajectory_steps + 1, 6)
+    trajectory_accelerations : pointer to array of shape `(num_trajectory_steps + 1, 6)`
         Pre-allocated output array, stored in flat row-major order.
     """
     cdef Py_ssize_t k, j

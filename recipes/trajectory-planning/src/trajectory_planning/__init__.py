@@ -28,8 +28,10 @@ All inputs are rigorously validated at the Python boundary before any
 C-level computation begins, preventing silent numerical failures inside
 the solver.
 
-Pipeline overview
------------------
+Notes
+-----
+**Pipeline overview**
+
 The planning procedure consists of three sequential stages:
 
 1. **Input validation.** The raw Python arguments are wrapped into a
@@ -41,20 +43,21 @@ The planning procedure consists of three sequential stages:
 2. **Inverse kinematics.** A Damped Least Squares (Levenberg-Marquardt)
    solver computes the target joint configuration that achieves the
    desired end-effector pose, using a base-frame geometric Jacobian and
-   an SE(3) logarithmic-map error. Joint position limits are enforced
-   by clamping at every iteration.
+   a position and SO(3) logarithm error. Joint position limits are enforced
+   by `2 pi` shifts or clamping at every iteration.
 
 3. **Kinodynamic trajectory scaling.** A quintic polynomial generates a
    C^2-continuous path between the initial and target configurations.
-   An O(n) Recursive Newton-Euler Algorithm evaluates the required
+   The duration is first raised to the exact velocity and acceleration
+   bound. An O(n) Recursive Newton-Euler Algorithm evaluates the required
    joint torques at every discrete time node in parallel. If any
    kinodynamic constraint is violated, the trajectory duration is
    iteratively rescaled using the physical relation 
-   T_new = T_old * sqrt(violation_ratio) * safety_margin
+   `T_new = T_old * sqrt(violation_ratio) * safety_margin`
    until all constraints are satisfied.
 
-Public API
-----------
+**Public API**
+
 The module re-exports the following symbols for convenience:
 
 - `plan_trajectory` — the main planning function.
@@ -84,27 +87,27 @@ target_pose[2, 3] = 0.6  # Z
 
 # Denavit-Hartenberg parameters [a_i, d_i, alpha_i] for each joint
 dh_parameters = np.array([
-    [0.0,     0.089,  np.pi/2],
-    [-0.425,  0.0,    0.0],
-    [-0.392,  0.0,    0.0],
-    [0.0,     0.109,  np.pi/2],
-    [0.0,     0.095, -np.pi/2],
-    [0.0,     0.082,  0.0],
+   [0.0,     0.089,  np.pi/2],
+   [-0.425,  0.0,    0.0],
+   [-0.392,  0.0,    0.0],
+   [0.0,     0.109,  np.pi/2],
+   [0.0,     0.095, -np.pi/2],
+   [0.0,     0.082,  0.0],
 ], dtype=np.float64)
 
 # Joint constraints: [pos_min, pos_max, vel_min, vel_max,
 #                     acc_min, acc_max, tau_min, tau_max]
 constraints = np.array([
-    [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -150.0, 150.0],
-    [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -150.0, 150.0],
-    [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -150.0, 150.0],
-    [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -28.0,  28.0],
-    [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -28.0,  28.0],
-    [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -28.0,  28.0],
+   [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -150.0, 150.0],
+   [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -150.0, 150.0],
+   [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -150.0, 150.0],
+   [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -28.0,  28.0],
+   [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -28.0,  28.0],
+   [-3.14, 3.14, -2.0, 2.0, -5.0, 5.0, -28.0,  28.0],
 ], dtype=np.float64)
 
 # Link masses [kg]
-masses = np.array([3.700, 8.393, 2.275, 1.219, 1.219, 0.188], dtype=np.float64)
+# masses = np.array([3.700, 8.393, 2.275, 1.219, 1.219, 0.188], dtype=np.float64)
 
 # Centers of mass in local frames [m]
 centers_of_mass = np.zeros((num_joints, 3), dtype=np.float64)
@@ -135,37 +138,37 @@ scaling_safety_margin = 1.1     # Safety factor
 
 # 3. Plan the trajectory
 try:
-    result = plan_trajectory(
-        initial_joint_positions=initial_joint_positions,
-        target_pose=target_pose,
-        dh_parameters=dh_parameters,
-        constraints=constraints,
-        masses=masses,
-        centers_of_mass=centers_of_mass,
-        inertia_tensors=inertia_tensors,
-        gravity=gravity,
-        trajectory_duration=trajectory_duration,
-        num_trajectory_steps=num_trajectory_steps,
-        ik_max_iterations=ik_max_iterations,
-        ik_tolerance=ik_tolerance,
-        ik_damping=ik_damping,
-        max_scaling_iterations=max_scaling_iterations,
-        scaling_safety_margin=scaling_safety_margin,
-    )
+   result = plan_trajectory(
+      initial_joint_positions=initial_joint_positions,
+      target_pose=target_pose,
+      dh_parameters=dh_parameters,
+      constraints=constraints,
+      masses=masses,
+      centers_of_mass=centers_of_mass,
+      inertia_tensors=inertia_tensors,
+      gravity=gravity,
+      trajectory_duration=trajectory_duration,
+      num_trajectory_steps=num_trajectory_steps,
+      ik_max_iterations=ik_max_iterations,
+      ik_tolerance=ik_tolerance,
+      ik_damping=ik_damping,
+      max_scaling_iterations=max_scaling_iterations,
+      scaling_safety_margin=scaling_safety_margin,
+   )
 
-    # 4. Access the planned trajectory
-    print(f"Trajectory duration: {result.time[-1]:.2f} s")
-    print(f"Time nodes: {len(result.time)}")
-    print(f"Max joint velocity: {np.max(np.abs(result.velocities)):.3f} rad/s")
-    print(f"Max joint torque: {np.max(np.abs(result.torques)):.2f} N·m")
-    print(f"Final joint positions: {result.positions[-1]}")
+   # 4. Access the planned trajectory
+   print(f"Trajectory duration: {result.time[-1]:.2f} s")
+   print(f"Time nodes: {len(result.time)}")
+   print(f"Max joint velocity: {np.max(np.abs(result.velocities)):.3f} rad/s")
+   print(f"Max joint torque: {np.max(np.abs(result.torques)):.2f} N·m")
+   print(f"Final joint positions: {result.positions[-1]}")
 
 except ValueError as e:
-    print(f"Planning failed: {e}")
+   print(f"Planning failed: {e}")
 ```
 """
 
-from trajectory_planning.types import TrajectoryPlanningInput, Trajectory
-from trajectory_planning._core_wrapper import plan_trajectory
+from .types import TrajectoryPlanningInput, Trajectory
+from ._core_wrapper import plan_trajectory
 
 # ==================================================================================================

@@ -22,8 +22,16 @@ cdef inline void compute_jjt_plus_lambdaI(
     double[6][6]* A_out
 ) noexcept nogil:
     """
-    Compute A = J * J^T + lambda^2 * I.
-    J is a 6x6 matrix (row-major). A_out is a 6x6 symmetric matrix.
+    Compute the symmetric matrix `A = J J^T + lambda^2 I`.
+
+    Parameters
+    ----------
+    J : double*
+        Matrix of shape `(6, 6)`, row-major.
+    lambda_sq : double
+        Squared damping factor.
+    A_out : double[6][6]*
+        Output matrix.
     """
     cdef Py_ssize_t i, j, k
     cdef double sum_val
@@ -47,9 +55,16 @@ cdef inline void cholesky_decomposition(
     double[6][6]* L_out
 ) noexcept nogil:
     """
-    Compute Cholesky decomposition: A = L * L^T.
-    Includes a small safeguard (1e-12) on the diagonal to prevent NaN propagation
-    in extreme singularity cases.
+    Compute the Cholesky factor `L` such that `A = L L^T`.
+
+    A non-positive or tiny pivot (at most `1e-12`) is replaced to avoid NaN.
+
+    Parameters
+    ----------
+    A : double[6][6]
+        Symmetric positive-definite matrix.
+    L_out : double[6][6]*
+        Output; only the lower triangle is written.
     """
     cdef Py_ssize_t i, j, k
     cdef double sum_val, val
@@ -74,7 +89,16 @@ cdef inline void forward_substitution(
     double* y_out
 ) noexcept nogil:
     """
-    Solve L * y = error for y.
+    Solve the lower-triangular system `L y = error`.
+
+    Parameters
+    ----------
+    L : double[6][6]
+        Lower-triangular matrix.
+    error : double*
+        Right-hand side of shape `(6,)`.
+    y_out : double*
+        Output of shape `(6,)`.
     """
     cdef Py_ssize_t i, j
     cdef double sum_val
@@ -93,8 +117,16 @@ cdef inline void backward_substitution(
     double* x_out
 ) noexcept nogil:
     """
-    Solve L^T * x = y for x.
-    Note: L^T[i][j] is mathematically equivalent to L[j][i].
+    Solve the upper-triangular system `L^T x = y`.
+
+    Parameters
+    ----------
+    L : double[6][6]
+        Lower-triangular matrix.
+    y : double*
+        Right-hand side of shape `(6,)`.
+    x_out : double*
+        Output of shape `(6,)`.
     """
     cdef Py_ssize_t i, j
     cdef double sum_val
@@ -113,8 +145,16 @@ cdef inline void compute_delta_q(
     double* delta_q_out
 ) noexcept nogil:
     """
-    Compute delta_q = J^T * x.
-    J is 6x6 (row-major), x is 6x1, delta_q_out is 6x1.
+    Compute the product `delta_q = J^T x`.
+
+    Parameters
+    ----------
+    J : double*
+        Matrix of shape `(6, 6)`, row-major.
+    x : double*
+        Vector of shape `(6,)`.
+    delta_q_out : double*
+        Output of shape `(6,)`.
     """
     cdef Py_ssize_t i, j
     cdef double sum_val
@@ -146,14 +186,14 @@ cdef void compute_damped_least_squares(
 
     Parameters
     ----------
-    jacobian_flat : pointer to array of shape (36,)
+    jacobian_flat : pointer to array of shape `(36,)`
         Flattened geometric Jacobian (6x6 matrix, row-major).
-    error : pointer to array of shape (6,)
+    error : pointer to array of shape `(6,)`
         Pose error vector.
     damping : double
         Damping factor lambda. Must be strictly positive to ensure the
         matrix (J J^T + lambda^2 I) is positive-definite.
-    delta_q : pointer to array of shape (6,)
+    delta_q : pointer to array of shape `(6,)`
         Pre-allocated output array for the computed joint update.
     """
     cdef double lambda_sq = damping * damping

@@ -48,35 +48,37 @@ def plan_trajectory(
     Parameters
     ----------
     initial_joint_positions : np.ndarray
-        Initial joint configuration of shape `(6,)`, dtype float64.
+        Initial joint configuration of shape `(6,)`, dtype `float64`.
     target_pose : np.ndarray
-        Desired end-effector homogeneous transformation matrix SE(3) of shape `(4, 4)`, dtype float64.
+        Desired end-effector homogeneous transformation matrix SE(3) of shape `(4, 4)`, dtype `float64`.
     dh_parameters : np.ndarray
-        Denavit-Hartenberg parameters of shape `(6, 3)`, dtype float64.
+        Denavit-Hartenberg parameters of shape `(6, 3)`, dtype `float64`.
     constraints : np.ndarray
-        Physical limits for all joints of shape `(6, 8)`, dtype float64.
+        Physical limits for all joints of shape `(6, 8)`, dtype `float64`.
     masses : np.ndarray
-        Link masses of shape `(6,)`, dtype float64.
+        Link masses of shape `(6,)`, dtype `float64`.
     centers_of_mass : np.ndarray
-        Link centers of mass of shape `(6, 3)`, dtype float64.
+        Link centers of mass of shape `(6, 3)`, dtype `float64`.
     inertia_tensors : np.ndarray
-        Link inertia tensors of shape `(6, 3, 3)`, dtype float64.
+        Link inertia tensors of shape `(6, 3, 3)`, dtype `float64`.
     gravity : np.ndarray
-        Gravity vector in the base coordinate frame of shape `(3,)`, dtype float64.
+        Gravity vector in the base coordinate frame of shape `(3,)`, dtype `float64`.
     trajectory_duration : float
-        Initial guess for the total trajectory duration in seconds (must be > 0).
+        Lower bound of the total trajectory duration in seconds (must be `> 0`).
+        The planner may only increase it.
     num_trajectory_steps : int
-        Number of discrete time steps in the trajectory (must be >= 1).
+        Number of discrete time steps in the trajectory (must be `>= 1`).
     ik_max_iterations : int
-        Maximum number of iterations for the inverse kinematics solver (must be >= 1).
+        Maximum number of iterations for the inverse kinematics solver (must be `>= 1`).
     ik_tolerance : float
-        Convergence tolerance for the inverse kinematics solver (must be > 0).
+        Convergence tolerance for the inverse kinematics solver (must be `> 0`).
     ik_damping : float
-        Damping factor for the inverse kinematics solver (must be > 0).
+        Damping factor for the inverse kinematics solver (must be `> 0`).
     max_scaling_iterations : int
-        Maximum number of kinodynamic scaling iterations allowed (must be >= 1).
+        Maximum number of kinodynamic scaling iterations allowed (must be `>= 1`).
     scaling_safety_margin : float
-        Multiplicative safety factor applied to the scaled duration at each step (must be > 0).
+        Multiplicative safety factor applied at each scaling step
+        (must be `>= 1.0`).
 
     Returns
     -------
@@ -93,8 +95,8 @@ def plan_trajectory(
     ValueError
         If the input arguments violate physical or numerical constraints (e.g., 
         invalid SE(3) matrix, negative masses), if the inverse kinematics solver 
-        fails to converge, or if the kinodynamic scaling algorithm fails to find 
-        a feasible trajectory within `max_scaling_iterations`.
+        fails to converge, if the trajectory is infeasible at any duration, or if
+        no feasible duration is found within `max_scaling_iterations`.
     """
     # ----------------------------------------------------------------------------------------------
     # Stage 0: Input Validation
@@ -211,6 +213,12 @@ def plan_trajectory(
             &mv_acc[0, 0],
             &mv_tor[0, 0],
             &final_duration
+        )
+
+    if scaling_status == 2:
+        raise ValueError(
+            "Trajectory is infeasible at any duration: static torque at an endpoint "
+            "exceeds its limit, or motion is required in a direction with a zero limit."
         )
 
     if scaling_status != 0:
