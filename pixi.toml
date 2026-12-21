@@ -22,7 +22,7 @@ repository = "https://github.com/snegoviol/trajectory-planning-core"
 channels = ["https://prefix.dev/conda-forge"]
 platforms = ["linux-64"]
 preview = ["pixi-build"]
-requires-pixi = ">=0.85.0"
+requires-pixi = ">=0.87.0"
 
 # ==================================================================================================
 
