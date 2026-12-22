@@ -103,7 +103,8 @@ cdef int compute_inverse_kinematics(
         # 2. Forward kinematics: compute current end-effector pose
         compute_forward_kinematics(dh_workspace, current_pose_flat)
         
-        # 3. Compute pose error in SE(3) via logarithmic map (in base frame)
+        # 3. Compute pose error in the base frame: position difference and
+        #    SO(3) logarithm of the relative rotation
         compute_se3_error(current_pose_flat, target_pose, pose_error)
         
         # 4. Check convergence (squared norm to avoid expensive sqrt)
@@ -116,7 +117,9 @@ cdef int compute_inverse_kinematics(
             break
         
         if iteration == max_iterations:
-            break   # the last update has been checked
+            # The error of the last update has just been checked. Stop here, so that
+            # no further update is made.
+            break
 
         # 5. Compute geometric Jacobian
         compute_jacobian(dh_workspace, jacobian_flat)
@@ -124,13 +127,14 @@ cdef int compute_inverse_kinematics(
         # 6. Solve damped least squares: delta_q = J^T (J J^T + lambda^2 I)^{-1} e
         compute_damped_least_squares(jacobian_flat, pose_error, damping, delta_q)
         
-        # 7. Update joint configuration and clamp to position constraints
+        # 7. Update joint configuration and keep it within the position limits
         for i in range(6):
             joint_positions[i] += delta_q[i]
             
-            # Clamp to position bounds (flat indexing for 6x8 constraints array)
-            # Index 0 is pos_min, Index 1 is pos_max
-            # an equivalent angle inside the limits is better than clamping
+            # Position bounds use flat indexing of the 6x8 constraints array:
+            # index 0 is pos_min and index 1 is pos_max.
+            # First, shift the angle by a full turn if an equivalent angle exists
+            # inside the limits, since it is better than clamping.
             if (joint_positions[i] > constraints[i * 8 + 1]
                     and joint_positions[i] - TWO_PI >= constraints[i * 8 + 0]):
                 joint_positions[i] -= TWO_PI
@@ -138,6 +142,7 @@ cdef int compute_inverse_kinematics(
                     and joint_positions[i] + TWO_PI <= constraints[i * 8 + 1]):
                 joint_positions[i] += TWO_PI
 
+            # Then clamp whatever is still outside the limits.
             if joint_positions[i] < constraints[i * 8 + 0]:
                 joint_positions[i] = constraints[i * 8 + 0]
             elif joint_positions[i] > constraints[i * 8 + 1]:
