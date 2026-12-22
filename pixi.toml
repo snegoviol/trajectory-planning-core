@@ -37,6 +37,7 @@ python tests/test_asan_fuzz.py
 """
 test-tsan = """
 export LD_PRELOAD=.pixi/envs/default/lib/libtsan.so.2 &&
+export PYTHONMALLOC=malloc &&
 export TSAN_OPTIONS="halt_on_error=1:exitcode=66:history_size=4:print_full_thread_history=1:report_thread_leaks=0" &&
 python tests/test_tsan_fuzz.py
 """
