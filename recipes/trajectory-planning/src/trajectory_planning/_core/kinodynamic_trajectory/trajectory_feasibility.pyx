@@ -18,7 +18,6 @@ from libc.math cimport fabs
 
 cdef double compute_trajectory_feasibility(
     Py_ssize_t num_nodes,
-    const double* positions,
     const double* velocities,
     const double* accelerations,
     const double* torques,
@@ -36,8 +35,6 @@ cdef double compute_trajectory_feasibility(
     ----------
     num_nodes : Py_ssize_t
         Number of time nodes `N`.
-    positions : double*
-        Joint positions of shape `(N, 6)`, row-major. Not used.
     velocities : double*
         Joint velocities of shape `(N, 6)`, row-major.
     accelerations : double*

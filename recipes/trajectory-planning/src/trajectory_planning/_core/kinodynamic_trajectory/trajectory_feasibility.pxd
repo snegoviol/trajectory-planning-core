@@ -14,7 +14,6 @@
 
 cdef double compute_trajectory_feasibility(
     Py_ssize_t num_nodes,
-    const double* positions,
     const double* velocities,
     const double* accelerations,
     const double* torques,

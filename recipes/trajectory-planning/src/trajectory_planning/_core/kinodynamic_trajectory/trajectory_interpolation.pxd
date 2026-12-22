@@ -15,7 +15,6 @@
 cdef void interpolate_trajectory(
     const double* initial_joint_positions,
     const double* target_joint_positions,
-    const double* constraints,
     double trajectory_duration,
     Py_ssize_t num_trajectory_steps,
     double* trajectory_positions,

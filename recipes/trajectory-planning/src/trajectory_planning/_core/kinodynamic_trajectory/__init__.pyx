@@ -136,7 +136,6 @@ cdef int compute_kinodynamic_trajectory(
         interpolate_trajectory(
             initial_joint_positions,
             target_joint_positions,
-            constraints,
             current_duration,
             num_steps,
             out_positions,
@@ -179,7 +178,6 @@ cdef int compute_kinodynamic_trajectory(
         # 3. Feasibility check: Find the maximum violation ratio across all nodes
         max_violation = compute_trajectory_feasibility(
             num_nodes,
-            out_positions,
             out_velocities,
             out_accelerations,
             out_torques,

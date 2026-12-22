@@ -15,14 +15,13 @@
 cdef void interpolate_trajectory(
     const double* initial_joint_positions,
     const double* target_joint_positions,
-    const double* constraints,
     double trajectory_duration,
     Py_ssize_t num_trajectory_steps,
     double* trajectory_positions,
     double* trajectory_velocities,
     double* trajectory_accelerations,
 ) noexcept nogil:
-    """
+    r"""
     Interpolate a smooth trajectory between initial and target joint positions.
 
     Uses a quintic polynomial interpolation to guarantee continuity in position,
@@ -35,8 +34,6 @@ cdef void interpolate_trajectory(
         Initial joint configuration.
     target_joint_positions : pointer to array of shape `(6,)`
         Target joint configuration.
-    constraints : pointer to array of shape `(6, 8)`
-        Physical limits (reserved for future constraint-aware scaling).
     trajectory_duration : double
         Total duration of the trajectory in seconds. Must be strictly positive.
     num_trajectory_steps : Py_ssize_t

@@ -356,7 +356,7 @@ flowchart TD
 
 | Component | Name | Description |
 |-----------|------|-------------|
-| **Input** | `Interpolation Pointers` | C-pointers to initial/target joint positions `(6,)`, constraints `(48,)` (reserved, currently not used by the interpolation), scalar `trajectory_duration`, and `num_trajectory_steps`. |
+| **Input** | `Interpolation Pointers` | C-pointers to initial/target joint positions `(6,)`, scalar `trajectory_duration`, and `num_trajectory_steps`. |
 | **Output** | `Trajectory Arrays` | Mutated-in-place pre-allocated arrays of shape `(N+1, 6)` for positions, velocities, and accelerations. |
 
 <!--    
@@ -404,7 +404,7 @@ flowchart TD
 
 | Component | Name | Description |
 |-----------|------|-------------|
-| **Input** | `Feasibility Pointers` | C-pointers to trajectory arrays `(N, 6)` (the positions are accepted but not evaluated) and constraint array `(6, 8)`. |
+| **Input** | `Feasibility Pointers` | C-pointers to the velocity, acceleration, and torque arrays `(N, 6)` and constraint array `(6, 8)`. |
 | **Output** | `max_violation` | A `double` representing the maximum constraint violation ratio, never lower than `1.0`. The value `1.0` indicates full feasibility; a value $> 1.0$ is the factor by which a limit is exceeded, and drives the duration rescaling. |
 
 <!--    
