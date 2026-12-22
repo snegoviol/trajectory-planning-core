@@ -185,13 +185,13 @@ Once the package is installed, you can start using it in your project. Basic usa
 > or installing anything. Just use a computer whose processor supports the `x86_64` 
 > (a.k.a. `amd64`) architecture.  
 > - **Operating system, Kernel, C standard library:** these are software requirements, so they 
-> can be satisfied simply by installing [Ubuntu 26.04](https://releases.ubuntu.com/resolute/), which  
-> ships `Glibc 2.43` and `Linux`. The kernel version on your machine may differ, since it changes  
+> can be satisfied simply by installing [Ubuntu 26.04](https://releases.ubuntu.com/resolute/), which 
+> ships `Glibc 2.43` and `Linux`. The kernel version on your machine may differ, since it changes 
 > with system updates. This is generally not a concern: `Linux` strives to keep its system call 
 > interface backward compatible, and this package and its dependencies are user-space code that 
 > talks to the kernel through `Glibc`.
-> - **Package management tool:** this is a software requirement, so it can be satisfied simply by  
-> installing [Pixi](https://pixi.prefix.dev/latest/installation/). The default installer fetches the  
+> - **Package management tool:** this is a software requirement, so it can be satisfied simply by 
+> installing [Pixi](https://pixi.prefix.dev/latest/installation/). The default installer fetches the 
 > latest release. To get the exact version from the table, either pass it to the installer:
 >
 >   ```sh
