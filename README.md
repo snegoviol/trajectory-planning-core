@@ -28,6 +28,44 @@ provides a solid foundation for real-world projects.*
     ================================================================================================
 -->
 
+## Performance
+
+**Configuration**
+
+| | |
+| :-------------------------- | :--------------------------------------- |
+| **CPU**                     | `AMD Ryzen 7 5800H with Radeon Graphics` |
+| **Operating system**        | `Ubuntu 26.04`                           |
+| **Kernel**                  | `Linux 7.0.0`                            |
+| **C standard library**      | `Glibc 2.43`                             |
+| **Python implementation**   | `CPython 3.15.2`                         |
+| **C compiler**              | `GCC 15.3.0`                             |
+| **OpenMP threads**          | `16`                                     |
+
+**Results** (median per request)
+
+| | |
+| :-------------------------------------------------- | :-------------------- |
+| **Planning a 200-step trajectory**                  | $0.49\ \text{ms}$     |
+| **Planning a 1000-step trajectory**                 | $0.55\ \text{ms}$     |
+| **Planning a 20000-step trajectory**                | $3.05\ \text{ms}$     |
+| **Rejection of an infeasible request**              | $0.44\ \text{ms}$     |
+| **Additional cost of one trajectory node**          | $0.13\ \mu\text{s}$   |
+
+> **Want more details?**  
+> The [documentation](./docs/README.md) covers:
+> - the concept, functional requirements and foundational design decisions;
+> - the rationale for the chosen algorithms (DLS, Cholesky, quintic, RNEA, heuristic scaling) versus their alternatives;
+> - the runtime flow, component responsibilities and typed contracts of every pipeline stage;
+> - the full mathematical formulation: state spaces, governing equations and coordinate conventions;
+> - dependencies and environment requirements;
+> - the project structure, with the Python validation boundary separated from the `nogil` Cython core;
+> - performance benchmarks with methodology.
+
+<!--    
+    ================================================================================================
+-->
+
 ## Project Structure at a Glance
 
 ```sh
@@ -37,7 +75,7 @@ trajectory-planning-core/
 ├── recipes/trajectory-planning/    # Conda recipe for building and installing the project
 │                                   # as a dependency via `pixi build`.
 │
-├── tests/                          # Comprehensive test suite
+├── tests/                          # Comprehensive test suite.
 │
 ├── docs/                           # Comprehensive technical documentation.
 │
@@ -61,9 +99,9 @@ trajectory-planning-core/
 
 ### I. Prerequisites
 
-| **Parameter**               | **Value**   |
-| :-------------------------- | :---------------- |
-| **Operating system**        | `GNU/Linux`-based |
+| **Parameter**               | **Value**                                |
+| :-------------------------- | :--------------------------------------- |
+| **Operating system**        | `GNU/Linux`-based                        |
 | **Package management tool** | `Pixi` with `pixi-build` feature enabled |
 
 > **Note on supported platforms:**  
