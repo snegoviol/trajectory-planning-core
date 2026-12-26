@@ -254,7 +254,9 @@ Each file in this repository is licensed under one of the following licenses:
 - [Creative Commons CC0 1.0 Universal Public Domain Dedication](LICENSES/CC0-1.0.txt).
 
 The applicable license is stated in the header comment of each file. 
-See [LICENSE.txt](LICENSE.txt) for details.
+
+The `trajectory-planning` conda package, built from the [corresponding recipe](recipes/trajectory-planning), 
+is licensed under both of the licenses above. See [LICENSE.txt](LICENSE.txt) for details.
 
 <!--    
     ================================================================================================

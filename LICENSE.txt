@@ -1,11 +1,15 @@
 Copyright (c) 2026 Ilya Snegov
 
-Each file in this project is licensed under one of the following licenses:
+Licensing of the project's individual files
+===========================================
+
+Unless stated otherwise below, each file in this repository is licensed under
+one of the following licenses:
 
 - Apache License, Version 2.0 (LICENSES/Apache-2.0.txt),
 - Creative Commons CC0 1.0 Universal Public Domain Dedication (LICENSES/CC0-1.0.txt).
 
-The files in this project are divided into two categories: those that bear a
+The files in this repository are divided into two categories: those that bear a
 header comment and those that do not.
 
 Files with a header comment
@@ -28,6 +32,8 @@ Files without a header comment
 The license that applies to a file without a header comment is determined by
 the type or origin of that file. The following rules apply:
 
+- The license texts in the LICENSES directory remain under the terms set by
+  their respective authors.
 - Files that are entirely managed by tools (such as `pixi.lock`) are not
   intended to be edited manually and therefore bear no header comment. To the
   extent that any rights subsist in such files, they are dedicated to the
@@ -36,3 +42,12 @@ the type or origin of that file. The following rules apply:
 - Any other file that does not bear a header comment is dedicated to the
   public domain under the Creative Commons CC0 1.0 Universal Public Domain
   Dedication.
+
+Licensing of the project as a conda package
+===========================================
+
+The `trajectory-planning` conda package, built from the recipe in the
+recipes/trajectory-planning directory of this repository, contains files
+licensed under the Apache License, Version 2.0 and files dedicated to the
+public domain under the Creative Commons CC0 1.0 Universal Public Domain Dedication.
+It is therefore licensed under both of them.
