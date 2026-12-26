@@ -28,8 +28,27 @@
 trajectory-planning-core/
 ├── README.md                       # General project overview.
 │
+├── LICENSE.txt                     # Licensing overview: states which license applies
+│                                   # to which files and to the conda package.
+│
+├── LICENSES/                       # Full texts of all licenses used in the project.
+│   │
+│   ├── Apache-2.0.txt                  # Apache License, Version 2.0.
+│   │
+│   └── CC0-1.0.txt                     # Creative Commons CC0 1.0 Universal Public Domain
+│                                       # Dedication.
+│
 ├── recipes/trajectory-planning/    # Conda recipe for building and installing the project
 │   │                               # as a dependency via `pixi build`.
+│   │
+│   ├── LICENSE.txt                     # Licensing notice shipped with the conda package.
+│   │
+│   ├── LICENSES/                       # License texts shipped with the conda package.
+│   │   │
+│   │   ├── Apache-2.0.txt                  # Apache License, Version 2.0.
+│   │   │
+│   │   └── CC0-1.0.txt                     # Creative Commons CC0 1.0 Universal Public
+│   │                                       # Domain Dedication.
 │   │
 │   ├── pyproject.toml                  # Configuration for the Python package metadata.
 │   │
@@ -72,15 +91,6 @@ trajectory-planning-core/
 │   ├── 05-dependencies.md              # Build-time and runtime environment requirements.
 │   │
 │   └── 06-project-structure.md         # Logical organization of the repository (you are here).
-│
-├── LICENSES/                       # Full texts of all licenses used in the project.
-│   │
-│   ├── Apache-2.0.txt                  # Apache License, Version 2.0.
-│   └── CC0-1.0.txt                     # Creative Commons CC0 1.0 Universal Public Domain
-│                                       # Dedication.
-│
-├── LICENSE.txt                     # Licensing overview: states which license applies
-│                                   # to which files; refers to `LICENSES/`.
 │
 ├── pixi.toml                       # Pixi environment configuration for installing 
 │                                   # the project for development.

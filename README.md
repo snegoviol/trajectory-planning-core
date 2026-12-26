@@ -72,17 +72,17 @@ provides a solid foundation for real-world projects.*
 trajectory-planning-core/
 ├── README.md                       # General project overview (you are here).
 │
+├── LICENSE.txt                     # Licensing overview: states which license applies
+│                                   # to which files and to the conda package.
+│
+├── LICENSES/                       # Full texts of all licenses used in the project.
+│
 ├── recipes/trajectory-planning/    # Conda recipe for building and installing the project
 │                                   # as a dependency via `pixi build`.
 │
 ├── tests/                          # Comprehensive test suite.
 │
 ├── docs/                           # Comprehensive technical documentation.
-│
-├── LICENSES/                       # Full texts of all licenses used in the project.
-│
-├── LICENSE.txt                     # Licensing overview: which license applies 
-│                                   # to which files.
 │
 ├── pixi.toml                       # Pixi environment configuration for installing 
 │                                   # the project for development.
