@@ -17,7 +17,8 @@ name = "trajectory-planning"
 version = "0.2.0"
 description = "An educational project demonstrating how to build a high-performance trajectory planning library with Python/Cython. While designed for learning, its architecture — DLS inverse kinematics, RNEA inverse dynamics, and iterative kinodynamic time-scaling — provides a solid foundation for real-world projects."
 
-license = "Apache-2.0"
+license = "Apache-2.0 AND CC0-1.0"
+license-files = ["LICENSE.txt", "LICENSES/*"]
 dependencies = []
 
 [project.urls]
@@ -29,6 +30,9 @@ Repository = "https://github.com/snegoviol/trajectory-planning-core/tree/main/re
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
@@ -37,5 +41,8 @@ trajectory_planning = [
     "py.typed",
     "*.pyi",
 ]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["*.c"]
 
 # ==================================================================================================

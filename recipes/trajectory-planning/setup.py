@@ -15,7 +15,6 @@
 from pathlib import Path
 from setuptools import setup, Extension
 from Cython.Build import cythonize
-import numpy
 
 # ==================================================================================================
 
@@ -48,7 +47,6 @@ for pyx_path in pyx_sources:
                 str(PACKAGE_ROOT),
                 str(IK),
                 str(KT),
-                numpy.get_include()
             ],
             language="c",
 

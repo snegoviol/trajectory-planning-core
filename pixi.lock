@@ -53,7 +53,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/setuptools-84.2.1-pyhe730653_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/sysroot_linux-64-2.28-h4ee821c_9.conda
       - conda: https://prefix.dev/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-      - conda_source: trajectory-planning[73508b91] @ recipes/trajectory-planning
+      - conda_source: trajectory-planning[2557b11e] @ recipes/trajectory-planning
 packages:
 - conda: https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
@@ -829,14 +829,15 @@ packages:
   run_exports: {}
   size: 119208
   timestamp: 1792758382821
-- conda_source: trajectory-planning[73508b91] @ recipes/trajectory-planning
+- conda_source: trajectory-planning[2557b11e] @ recipes/trajectory-planning
   variants:
-    target_platform: noarch
+    target_platform: linux-64
   depends:
+  - numpy >=1.25,<3
   - numpy >=2.5.5,<3
   - python
-  - python *
   - python >=3.15.2,<3.16
+  - python_abi 3.15.* *_cp315
   license: Apache-2.0
   host_packages:
   - conda: https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
