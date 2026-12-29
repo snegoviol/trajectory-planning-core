@@ -1,13 +1,25 @@
 Copyright (c) 2026 Ilya Snegov
 
-Licensing of the trajectory-planning conda package
-==================================================
+Licensing of the package's individual files
+===========================================
 
-This package contains files licensed under the Apache License, Version 2.0 and
-files dedicated to the public domain under the Creative Commons CC0 1.0
-Universal Public Domain Dedication. It is therefore licensed under both of them
-(LICENSES/Apache-2.0.txt, LICENSES/CC0-1.0.txt).
+This package contains the following, either as source code or in compiled
+form:
 
-The license that applies to a file with a header comment is stated in that
-header comment. Compiled files are covered by the licenses of the source files 
-from which they were built.
+- code licensed under the Apache License, Version 2.0
+  (LICENSES/Apache-2.0.txt),
+- code dedicated to the public domain under the Creative Commons CC0 1.0
+  Universal Public Domain Dedication (LICENSES/CC0-1.0.txt).
+
+Compiled code is covered by the licenses of the source code from which it was
+built.
+
+Licensing of the package as a whole
+===================================
+
+The package is subject to the terms of both of these licenses, each applying to
+the parts it covers. If you distribute the package to others, you must comply
+with the terms of the Apache License, Version 2.0, for the parts it covers,
+including the requirement to provide a copy of the license. The parts dedicated
+to the public domain under CC0 1.0 may be used and distributed without
+retaining the dedication or crediting this project.

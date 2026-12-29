@@ -47,7 +47,28 @@ Licensing of the project as a conda package
 ===========================================
 
 The `trajectory-planning` conda package, built from the recipe in the
-recipes/trajectory-planning directory of this repository, contains files
-licensed under the Apache License, Version 2.0 and files dedicated to the
-public domain under the Creative Commons CC0 1.0 Universal Public Domain Dedication.
-It is therefore licensed under both of them.
+recipes/trajectory-planning directory of this repository, contains the
+following, either as source code or in compiled form:
+
+- code licensed under the Apache License, Version 2.0,
+- code dedicated to the public domain under the Creative Commons CC0 1.0
+  Universal Public Domain Dedication.
+
+The package is therefore subject to the terms of both of them.
+
+Note on compiled code
+---------------------
+
+Compiled code is covered by the licenses of the source code from which it was
+built.
+
+Note on distribution
+--------------------
+
+This repository does not distribute the built `trajectory-planning` package. It
+only provides the recipe and source files needed to build it. If you build the
+package and distribute it to others, you must comply with the terms of the
+Apache License, Version 2.0, for the parts it covers, including the requirement
+to provide a copy of the license. The parts dedicated to the public domain
+under CC0 1.0 may be used and distributed without retaining the dedication or
+crediting this project.
