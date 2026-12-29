@@ -110,12 +110,15 @@ trajectory-planning-core/
 > [Installation for Development](#installation-for-development), i.e. on `x86_64` `GNU/Linux`; 
 > this is the only platform where the build is verified.  
 > As a consequence:
-> - **Windows is not supported.** The build configuration uses GCC/Clang-style flags that the MSVC 
-> compiler does not understand, POSIX threads are not available there natively, 
-> and `setup.py` assumes POSIX path separators.
-> - **`GNU/Linux` on ARM and macOS are untested.** Since they are POSIX systems with GCC/Clang 
-> toolchains, the package should compile there in principle, but no tests have been carried out, 
-> and manual changes to the build configuration may be required.
+> - **The built package is machine-specific.**  
+> It is compiled with `-march=native`, so it may use any instruction set available on the CPU 
+> of the build machine. It is also tied to the operating system and Python version it was built for.
+> - **Building on Windows is not supported.**  
+> The build configuration uses flags specific to the GCC and Clang toolchains that the MSVC toolchain 
+> does not understand, POSIX threads are not available there natively, and `setup.py` assumes POSIX path separators.
+> - **Building on `GNU/Linux` on ARM and on macOS is untested.**  
+> Since these are POSIX systems with GCC or Clang toolchains, the package should compile there in 
+> principle, but no tests have been carried out, and manual changes to the build configuration may be required.
 
 <!--    
     ================================================================================================
